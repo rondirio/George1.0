@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>George — NetoNerd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #090c10;
+    --bg2:       #0d1117;
+    --bg3:       #111820;
+    --border:    #1c2a3a;
+    --accent:    #00d4ff;
+    --accent2:   #0088cc;
+    --danger:    #ff4444;
+    --success:   #00ff88;
+    --text:      #c9d8e8;
+    --text-dim:  #4a6278;
+    --george:    #00d4ff;
+    --user:      #00ff88;
+    --mono:      'Share Tech Mono', monospace;
+    --sans:      'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Barra de título ── */
+  #titlebar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    -webkit-app-region: drag;
+  }
+
+  #titlebar .logo {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: -1px;
+    box-shadow: 0 0 8px rgba(0,212,255,0.3);
+    flex-shrink: 0;
+  }
+
+  #titlebar .title {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  #titlebar .subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  #status-badge {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  #status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: all 0.3s;
+  }
+  #status-dot.online  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  #status-dot.offline { background: var(--danger);  box-shadow: 0 0 6px var(--danger); }
+
+  /* ── Layout principal ── */
+  #main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 16px 0;
+  }
+
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+
+  .sidebar-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+
+  .sidebar-btn:hover {
+    background: var(--bg3);
+    color: var(--text);
+  }
+
+  .sidebar-btn.active {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+
+  .sidebar-btn .icon {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 16px;
+  }
+
+  #nova-conversa-btn {
+    margin: 0 16px 16px;
+    padding: 10px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  #nova-conversa-btn:hover {
+    background: rgba(0,212,255,0.15);
+    box-shadow: 0 0 12px rgba(0,212,255,0.2);
+  }
+
+  /* ── Área de chat ── */
+  #chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+  }
+
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-track { background: transparent; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Tela de boas vindas */
+  #welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text-dim);
+    padding: 40px;
+    text-align: center;
+  }
+
+  #welcome .big-g {
+    font-family: var(--mono);
+    font-size: 72px;
+    color: rgba(0,212,255,0.15);
+    line-height: 1;
+    letter-spacing: -4px;
+    margin-bottom: 8px;
+  }
+
+  #welcome h2 {
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+
+  #welcome p {
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 380px;
+    color: var(--text-dim);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  /* Mensagens */
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: fadeUp 0.25s ease;
+    max-width: 840px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg.george { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .msg.george .msg-avatar {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    color: var(--george);
+  }
+
+  .msg.user .msg-avatar {
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.25);
+    color: var(--user);
+  }
+
+  .msg-body {
+    flex: 1;
+  }
+
+  .msg-name {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .msg.george .msg-name { color: var(--george); }
+  .msg.user   .msg-name { color: var(--user); text-align: right; }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 10px;
+    line-height: 1.6;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+  }
+
+  .msg.george .msg-bubble {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-top-left-radius: 2px;
+  }
+
+  .msg.user .msg-bubble {
+    background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.15);
+    color: var(--text);
+    border-top-right-radius: 2px;
+  }
+
+  /* Negrito e formatação nas respostas */
+  .msg-bubble strong { color: var(--accent); font-weight: 700; }
+  .msg-bubble em     { color: var(--text-dim); font-style: normal; font-size: 13px; }
+
+  /* Indicador de digitando */
+  .typing-dots {
+    display: flex; gap: 4px; padding: 4px 0;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.4;
+    animation: blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40%           { opacity: 1;   transform: scale(1.1); }
+  }
+
+  /* ── Input area ── */
+  #input-area {
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+
+  #input-wrapper {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  #input-wrapper:focus-within {
+    border-color: rgba(0,212,255,0.4);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.05);
+  }
+
+  #msg-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    resize: none;
+    max-height: 140px;
+    line-height: 1.5;
+    min-height: 22px;
+  }
+
+  #msg-input::placeholder { color: var(--text-dim); }
+
+  #send-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--accent2);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    color: white;
+    font-size: 16px;
+  }
+
+  #send-btn:hover  { background: var(--accent); box-shadow: 0 0 12px rgba(0,212,255,0.4); }
+  #send-btn:active { transform: scale(0.94); }
+  #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #input-hint {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Modo análise de conversa ── */
+  #analise-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #analise-panel.active { display: flex; }
+
+  #analise-header {
+    padding: 20px 24px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #analise-header h3 {
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  #analise-header p {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  #analise-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  #conversa-input-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  #conversa-input-area label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  #conversa-texto {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #conversa-texto:focus { border-color: rgba(0,212,255,0.4); }
+  #conversa-texto::placeholder { color: var(--text-dim); }
+
+  #analisar-btn {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  #analisar-btn:hover { background: rgba(0,212,255,0.2); box-shadow: 0 0 16px rgba(0,212,255,0.2); }
+  #analisar-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #analise-resultado {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+
+  #analise-resultado::-webkit-scrollbar { width: 4px; }
+  #analise-resultado::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .resultado-placeholder {
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 60px;
+  }
+
+  /* ── Notificação ── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Barra de título -->
+<div id="titlebar">
+  <div class="logo">GE</div>
+  <div>
+    <div class="title">George</div>
+    <div class="subtitle">NetoNerd Assistant</div>
+  </div>
+  <div id="status-badge">
+    <div id="status-dot"></div>
+    <span id="status-text">verificando...</span>
+  </div>
+</div>
+
+<!-- Layout principal -->
+<div id="main">
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <button id="nova-conversa-btn" onclick="novaConversa()">+ Nova Conversa</button>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Modos</div>
+      <button class="sidebar-btn active" id="btn-chat" onclick="setModo('chat')">
+        <span class="icon">💬</span> Chat
+      </button>
+      <button class="sidebar-btn" id="btn-analise" onclick="setModo('analise')">
+        <span class="icon">🔍</span> Analisar Conversa
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Atalhos</div>
+      <button class="sidebar-btn" onclick="usarChip('Me ajuda a criar uma resposta para um cliente que sumiu')">
+        <span class="icon">👻</span> Cliente sumiu
+      </button>
+      <button class="sidebar-btn" onclick="usarChip('Como eu fecho essa venda? O cliente ficou em dúvida sobre o preço')">
+        <span class="icon">💰</span> Fechar venda
+      </button>
+      <button class="sidebar-btn" onclick="usarChip('Preciso de um follow-up para um cliente que não respondeu há 3 dias')">
+        <span class="icon">🔔</span> Follow-up
+      </button>
+      <button class="sidebar-btn" onclick="usarChip('Cria uma proposta comercial para suporte de TI mensal')">
+        <span class="icon">📄</span> Proposta
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat principal -->
+  <div id="chat-area">
+    <div id="messages">
+      <div id="welcome">
+        <div class="big-g">G</div>
+        <h2>Olá, Rondineli.</h2>
+        <p>Seu copiloto de vendas e assistente pessoal da NetoNerd. Como posso ajudar?</p>
+        <div class="chips">
+          <div class="chip" onclick="usarChip('Analisa essa conversa do WhatsApp e me diz o que fazer')">📱 Analisar conversa</div>
+          <div class="chip" onclick="usarChip('Tenho um cliente interessado em suporte TI mensal, como fechar?')">💼 Fechar venda</div>
+          <div class="chip" onclick="usarChip('Me dá uma mensagem de follow-up pra mandar hoje')">🔔 Follow-up</div>
+          <div class="chip" onclick="usarChip('Qual o meu próximo passo com leads parados?')">📋 Próximo passo</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="input-area">
+      <div id="input-wrapper">
+        <textarea
+          id="msg-input"
+          placeholder="Digite sua mensagem ou cole uma conversa do WhatsApp..."
+          rows="1"
+        ></textarea>
+        <button id="send-btn" onclick="enviar()">➤</button>
+      </div>
+      <div id="input-hint">Enter para enviar · Shift+Enter para nova linha</div>
+    </div>
+  </div>
+
+  <!-- Painel de análise de conversa -->
+  <div id="analise-panel">
+    <div id="analise-header">
+      <h3>🔍 Analisar Conversa do WhatsApp</h3>
+      <p>Cole a conversa exportada ou digitada. George vai diagnosticar e sugerir o próximo passo.</p>
+    </div>
+    <div id="analise-body">
+      <div id="conversa-input-area">
+        <label>Conversa do WhatsApp</label>
+        <textarea
+          id="conversa-texto"
+          placeholder="[10:32, 15/03] Cliente: Oi, vi no Instagram sobre vocês, quanto custa pra formatar meu notebook?
+[10:45, 15/03] Você: Oi! Tudo bem? Formatação sai R$80, já inclui instalação do Windows.
+[10:46, 15/03] Cliente: Ah entendi, vou pensar...
+[10:47, 15/03] Você: Qualquer coisa é só chamar!
+
+— Cole aqui a conversa real —"
+        ></textarea>
+        <button id="analisar-btn" onclick="analisarConversa()">Analisar Agora</button>
+      </div>
+      <div id="analise-resultado">
+        <div class="resultado-placeholder">
+          ← Cole a conversa e clique em Analisar.<br><br>
+          George vai identificar onde você perdeu o cliente<br>
+          e sugerir a mensagem certa pra mandar agora.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "http://localhost:5000";
+let modoAtual = "chat";
+let aguardando = false;
+
+// ── Auto-resize do textarea ──
+const input = document.getElementById("msg-input");
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+});
+
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    enviar();
+  }
+});
+
+// ── Status do Ollama ──
+async function verificarStatus() {
+  const dot  = document.getElementById("status-dot");
+  const text = document.getElementById("status-text");
+  try {
+    const r = await fetch(`${API}/status-ollama`, { signal: AbortSignal.timeout(5000) });
+    const d = await r.json();
+    if (d.online) {
+      dot.className  = "online";
+      text.textContent = "ollama · online";
+    } else {
+      dot.className  = "offline";
+      text.textContent = "ollama · offline";
+    }
+  } catch {
+    dot.className  = "offline";
+    text.textContent = "backend · offline";
+  }
+}
+
+setInterval(verificarStatus, 15000);
+verificarStatus();
+
+// ── Modos ──
+function setModo(modo) {
+  modoAtual = modo;
+  document.getElementById("chat-area").style.display    = modo === "chat"    ? "flex" : "none";
+  document.getElementById("analise-panel").style.display = modo === "analise" ? "flex" : "none";
+  document.getElementById("btn-chat").classList.toggle("active",    modo === "chat");
+  document.getElementById("btn-analise").classList.toggle("active", modo === "analise");
+}
+
+// ── Chat ──
+function adicionarMensagem(role, content) {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+
+  const msgs = document.getElementById("messages");
+
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "msg-avatar";
+  avatar.textContent = role === "george" ? "GE" : "RN";
+
+  const body = document.createElement("div");
+  body.className = "msg-body";
+
+  const name = document.createElement("div");
+  name.className = "msg-name";
+  name.textContent = role === "george" ? "George" : "Rondineli";
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg-bubble";
+
+  // Formata negrito e listas básicas
+  bubble.innerHTML = content
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+  body.appendChild(name);
+  body.appendChild(bubble);
+  div.appendChild(avatar);
+  div.appendChild(body);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  return bubble;
+}
+
+function mostrarDigitando() {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+
+  const msgs = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "msg george";
+  div.id = "typing-indicator";
+
+  div.innerHTML = `
+    <div class="msg-avatar">GE</div>
+    <div class="msg-body">
+      <div class="msg-name">George</div>
+      <div class="msg-bubble">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>`;
+
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removerDigitando() {
+  const t = document.getElementById("typing-indicator");
+  if (t) t.remove();
+}
+
+async function enviar() {
+  if (aguardando) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  adicionarMensagem("user", text);
+  input.value = "";
+  input.style.height = "auto";
+
+  aguardando = true;
+  document.getElementById("send-btn").disabled = true;
+  mostrarDigitando();
+
+  try {
+    const r = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: text })
+    });
+    const d = await r.json();
+    removerDigitando();
+    adicionarMensagem("george", d.resposta || d.erro || "Sem resposta.");
+  } catch {
+    removerDigitando();
+    adicionarMensagem("george", "❌ Não consegui conectar ao backend. Verifique se george.py está rodando.");
+  }
+
+  aguardando = false;
+  document.getElementById("send-btn").disabled = false;
+  input.focus();
+}
+
+function usarChip(texto) {
+  if (modoAtual !== "chat") setModo("chat");
+  input.value = texto;
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  input.focus();
+}
+
+async function novaConversa() {
+  await fetch(`${API}/historico`, { method: "DELETE" }).catch(() => {});
+  const msgs = document.getElementById("messages");
+  msgs.innerHTML = `
+    <div id="welcome">
+      <div class="big-g">G</div>
+      <h2>Olá, Rondineli.</h2>
+      <p>Nova conversa iniciada. Como posso ajudar?</p>
+    </div>`;
+  toast("Conversa reiniciada.");
+}
+
+// ── Análise ──
+async function analisarConversa() {
+  const conversa = document.getElementById("conversa-texto").value.trim();
+  if (!conversa) { toast("Cole a conversa primeiro."); return; }
+
+  const resultado = document.getElementById("analise-resultado");
+  const btn = document.getElementById("analisar-btn");
+
+  resultado.innerHTML = `<div class="resultado-placeholder">⏳ Analisando...</div>`;
+  btn.disabled = true;
+  btn.textContent = "Analisando...";
+
+  const prompt = `Analise esta conversa do WhatsApp e me dê:
+
+1. **DIAGNÓSTICO** — Em que estágio está essa venda? O cliente está quente, morno ou frio?
+2. **ONDE PERDI** — Aponte o momento exato onde a conversa esfriou (se aplicável).
+3. **RESPOSTA SUGERIDA** — Uma mensagem pronta pra eu mandar agora. Tom humano, direta, que gera resposta.
+4. **PRÓXIMO PASSO** — O que fazer depois e quando.
+
+Conversa:
+${conversa}`;
+
+  try {
+    const r = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: prompt })
+    });
+    const d = await r.json();
+    resultado.innerHTML = "";
+    resultado.style.whiteSpace = "pre-wrap";
+    resultado.innerHTML = (d.resposta || "Sem resposta.")
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  } catch {
+    resultado.innerHTML = `<div class="resultado-placeholder">❌ Erro ao conectar. Backend rodando?</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Analisar Novamente";
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+</script>
+</body>
+</html>
